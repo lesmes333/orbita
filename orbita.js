@@ -140,6 +140,9 @@
       p1: 'Historial', p1d: 'Cada escaneo se compara con el anterior para detectar quién te dejó de seguir.',
       p2: 'Lista blanca', p2d: 'Las cuentas protegidas nunca entran en la cola de unfollow.',
       p3: 'Doble comprobación', p3d: 'Antes de cada unfollow se verifica en Instagram que esa cuenta sigue sin seguirte.',
+      tSum: 'Resumen', sumTitle: 'Tu órbita, de un vistazo', sumBackL: 'te siguen de vuelta', sumLine: 'De las %s cuentas que sigues, %s te siguen de vuelta y %s no.', sumSee: 'Ver quién no te sigue',
+      kNon: 'Las sigues y no te siguen', kLost: 'Desde que usas Órbita', kGained: 'Desde el escaneo anterior', kFans: 'Te siguen y tú no', kMutual: 'Os seguís mutuamente', kWhite: 'Cuentas protegidas',
+      s1: 'Escanea', s1d: 'Órbita lee tus seguidores y seguidos. Tarda unos minutos.', s2: 'Revisa', s2d: 'Mira quién no te sigue, quién se fue y quién es nuevo.', s3: 'Decide', s3d: 'Protege a quien quieras y deja de seguir al resto, con pausas de seguridad.',
       tNon: 'No te siguen', tLost: 'Te dejaron de seguir', tGained: 'Nuevos seguidores', tFans: 'No sigues de vuelta', tMutual: 'Mutuos', tWhite: 'Lista blanca',
       search: 'Buscar usuario o nombre…', settings: 'Ajustes', close: 'Ocultar', lang: 'Cambiar idioma', dismiss: 'Cerrar aviso', sort: 'Orden', options: 'Filtros y opciones',
       followers: 'seguidores', following: 'seguidos',
@@ -204,6 +207,9 @@
       p1: 'History', p1d: 'Each scan is compared with the previous one to detect who unfollowed you.',
       p2: 'Whitelist', p2d: 'Protected accounts never enter the unfollow queue.',
       p3: 'Double check', p3d: 'Before each unfollow Órbita verifies on Instagram that the account still doesn’t follow you.',
+      tSum: 'Summary', sumTitle: 'Your orbit at a glance', sumBackL: 'follow you back', sumLine: 'Of the %s accounts you follow, %s follow you back and %s don’t.', sumSee: 'See who doesn’t follow back',
+      kNon: 'You follow them, they don’t follow you', kLost: 'Since you started using Órbita', kGained: 'Since the previous scan', kFans: 'They follow you, you don’t', kMutual: 'You follow each other', kWhite: 'Protected accounts',
+      s1: 'Scan', s1d: 'Órbita reads your followers and following. It takes a few minutes.', s2: 'Review', s2d: 'See who doesn’t follow back, who left and who is new.', s3: 'Decide', s3d: 'Protect whoever you want and unfollow the rest, with safety pauses.',
       tNon: 'Don’t follow back', tLost: 'Unfollowed you', tGained: 'New followers', tFans: 'You don’t follow back', tMutual: 'Mutuals', tWhite: 'Whitelist',
       search: 'Search username or name…', settings: 'Settings', close: 'Hide', lang: 'Switch language', dismiss: 'Dismiss', sort: 'Sort', options: 'Filters and options',
       followers: 'followers', following: 'following',
@@ -270,7 +276,7 @@
     idx: { fIds: new Set(), fNames: new Set(), gIds: new Set() }, byId: new Map(), byName: new Map(),
     selected: new Set(), whitelist: [], wIds: new Set(), wNames: new Set(), job: null,
   };
-  const TABS = [['non', 'tNon'], ['lost', 'tLost'], ['gained', 'tGained'], ['fans', 'tFans'], ['mutual', 'tMutual'], ['white', 'tWhite']];
+  const TABS = [['sum', 'tSum'], ['non', 'tNon'], ['lost', 'tLost'], ['gained', 'tGained'], ['fans', 'tFans'], ['mutual', 'tMutual'], ['white', 'tWhite']];
   const t = (k, ...a) => { let s = (T[S.lang] || T.es)[k] ?? T.es[k] ?? k; for (const v of a) s = s.replace('%s', v); return s; };
   const nf = n => Number(n).toLocaleString(S.lang);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -653,7 +659,7 @@
         }
       }
       guard();
-      S.scan = sc; S.lostLog = lostLog; S.job = null; S.tab = 'non'; derive(); upgradeWhite(); renderAll();
+      S.scan = sc; S.lostLog = lostLog; S.job = null; S.tab = 'sum'; S.initial = null; derive(); upgradeWhite(); renderAll();
       toast(t('scanDone', nf(S.cats.non.filter(u => !isWhite(u)).length)), 'ok');
       if (newLost) toast(t('scanLost', nf(newLost)), 'warn');
     } catch (e) {
@@ -675,7 +681,7 @@
     }
     const gone = new Set(doneRead(uid, sc.at)); if (gone.size) sc.following = sc.following.filter(u => !gone.has(u.id));
     S.scan = sc; S.me = sc.me || { id: uid }; S.lostLog = Array.isArray(history.lost) ? history.lost : [];
-    S.selected.clear(); S.tab = 'non'; S.view = 'results'; derive(); upgradeWhite(); renderAll();
+    S.selected.clear(); S.tab = 'sum'; S.initial = null; S.view = 'results'; derive(); upgradeWhite(); renderAll();
     toast(t('loaded', fmtDate(sc.at)));
   }
 
@@ -794,6 +800,39 @@
   const icon = name => { const s = svgEl('svg', { viewBox: '0 0 24 24', class: 'ic', 'aria-hidden': 'true' }); s.append(svgEl('path', { d: ICONS[name] })); return s; };
   // Logo: un planeta, su órbita y un satélite.
   const logo = () => { const s = svgEl('svg', { viewBox: '0 0 24 24', class: 'ic', 'aria-hidden': 'true' }); s.append(svgEl('ellipse', { cx: 12, cy: 12, rx: 10, ry: 4.3, transform: 'rotate(-28 12 12)' }), svgEl('circle', { cx: 12, cy: 12, r: 3.1, class: 'fill' }), svgEl('circle', { cx: 20.8, cy: 7.3, r: 1.7, class: 'fill' })); return s; };
+  // Ilustración de la pantalla de inicio: un planeta con tres órbitas y satélites en movimiento.
+  const orbitArt = () => {
+    const still = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const s = svgEl('svg', { viewBox: '-170 -170 340 340', class: 'art', 'aria-hidden': 'true' }), g = svgEl('g', { transform: 'rotate(-24)' });
+    s.append(svgEl('circle', { r: 160, class: 'glow' }), svgEl('circle', { r: 96, class: 'glow' }));
+    for (const [rx, ry, dur, dots] of [[78, 30, 9, [[5, 'a', 0]]], [118, 46, 15, [[6, 'b', 0.1], [3.5, 'c', 0.55]]], [156, 61, 23, [[4.5, 'a', 0.2], [7, 'c', 0.62], [3, 'b', 0.85]]]]) {
+      const d = `M ${-rx} 0 a ${rx} ${ry} 0 1 0 ${2 * rx} 0 a ${rx} ${ry} 0 1 0 ${-2 * rx} 0`;
+      g.append(svgEl('path', { d, class: 'orb' }));
+      for (const [r, cls, ph] of dots) {
+        const c = svgEl('circle', { r, class: 'sat ' + cls });
+        if (still) { c.setAttribute('cx', -rx * Math.cos(ph * 6.283)); c.setAttribute('cy', ry * Math.sin(ph * 6.283)); }
+        else c.append(svgEl('animateMotion', { dur: dur + 's', repeatCount: 'indefinite', path: d, begin: (-ph * dur).toFixed(2) + 's' }));
+        g.append(c);
+      }
+    }
+    s.append(g, svgEl('circle', { r: 34, class: 'planet' }));
+    return s;
+  };
+  // Anillo de progreso (escaneo y resumen).
+  const RING_C = 2 * Math.PI * 52;
+  const ring = (key, center) => {
+    const s = svgEl('svg', { viewBox: '0 0 120 120', 'aria-hidden': 'true' }), defs = svgEl('defs', {}), lg = svgEl('linearGradient', { id: 'orb-g', x1: 0, y1: 0, x2: 1, y2: 1 });
+    lg.append(svgEl('stop', { offset: '0', 'stop-color': '#c6f35e' }), svgEl('stop', { offset: '1', 'stop-color': '#7aa8ff' })); defs.append(lg);
+    s.append(defs, svgEl('circle', { cx: 60, cy: 60, r: 52, class: 'rt' }), R[key] = svgEl('circle', { cx: 60, cy: 60, r: 52, class: 'rp', stroke: 'url(#orb-g)', 'stroke-dasharray': RING_C.toFixed(1), 'stroke-dashoffset': RING_C.toFixed(1) }));
+    return h('div', { class: 'ring' }, s, h('div', { class: 'ringc' }, center));
+  };
+  const setRing = (el, pct) => el.setAttribute('stroke-dashoffset', (RING_C * (1 - Math.max(0, Math.min(100, pct)) / 100)).toFixed(1));
+  // Los números del resumen suben desde cero.
+  const countUp = (el, n) => {
+    if (!n || window.matchMedia('(prefers-reduced-motion:reduce)').matches) { el.textContent = nf(n); return el; }
+    const t0 = performance.now(), step = now => { const p = Math.min(1, (now - t0) / 700); if (p < 1 && el.isConnected) { el.textContent = nf(Math.round(n * (1 - (1 - p) ** 3))); requestAnimationFrame(step); } else el.textContent = nf(n); };
+    el.textContent = '0'; requestAnimationFrame(step); return el;
+  };
   const credit = () => h('div', { class: 'credit' }, `${APP} v${VERSION} · ${t('credit')} `, h('b', null, AUTHOR));
   const btn = (cls, label, onclick, ic, extra) => h('button', { type: 'button', class: 'btn ' + cls, onclick, ...extra }, ic && icon(ic), label && h('span', null, label));
 
@@ -832,8 +871,6 @@ button{cursor:pointer}
 .btn.sm{height:30px;padding:0 9px;font-size:12px;border-radius:7px}
 .bar{background:var(--p1)}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--cy));transition:width .3s}
-.home{overflow:auto;display:grid;place-items:center;padding:32px 20px}
-.hero{max-width:720px;width:100%}
 .eyebrow{color:var(--cy);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
 .hero h1{font-size:clamp(28px,4.6vw,46px);line-height:1.08;letter-spacing:-.03em;margin:12px 0 14px;font-weight:750}
 .hero p{color:var(--mut);font-size:16px;max-width:60ch;margin:0}
@@ -956,7 +993,48 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
 .ghd{grid-column:1/-1;position:sticky;top:-14px;z-index:1;display:flex;align-items:baseline;gap:8px;padding:12px 2px 5px;background:var(--bg);font-weight:750;font-size:13px;color:var(--acc)}
 .ghd small{color:var(--mut);font-weight:600;font-size:12px}
 .empty .btn{margin-top:14px}
+.home{overflow:auto;display:grid;place-items:center;padding:32px 24px}
+.hero{max-width:1060px;width:100%;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr);gap:28px 44px;align-items:center}
+.hero>.steps,.hero>.credit{grid-column:1/-1}
+.art{width:100%;max-width:380px;height:auto;justify-self:center;overflow:visible}
+.art .glow{fill:rgba(198,243,94,.045)}
+.art .orb{fill:none;stroke:var(--line2);stroke-width:1.2}
+.art .planet{fill:var(--acc)}
+.art .sat.a{fill:var(--acc)}.art .sat.b{fill:var(--cy)}.art .sat.c{fill:#fff;opacity:.8}
+.steps{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.steps li{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--p1)}
+.steps i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(198,243,94,.14);color:var(--acc);font-style:normal;font-weight:750;font-size:13px}
+.steps b{display:block;margin-bottom:2px}
+.steps span{color:var(--mut);font-size:13px}
+.hero .credit{margin-top:4px}
+.ring{position:relative;width:176px;height:176px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .rt{stroke:var(--p3)}
+.ring .rp{stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.ringc{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:2px}
+.ringc b{font-size:40px;font-weight:750;letter-spacing:-.04em;line-height:1}
+.ringc span{font-size:11px;color:var(--mut);max-width:96px;line-height:1.25}
+.card.scan{text-align:center}
+.card.scan .ring{margin:14px auto 12px}
+.card.scan .stats{text-align:left}
+.card.scan .rowbtns{justify-content:center}
+.toolbar[hidden]{display:none}
+.sum{max-width:1000px;margin:0 auto;display:grid;gap:14px}
+.sumtop{display:flex;gap:30px;align-items:center;padding:26px;border:1px solid var(--line);border-radius:18px;background:radial-gradient(560px 260px at 0 0,rgba(198,243,94,.09),transparent 70%),var(--p1);animation:in .35s ease-out both}
+.sumtop h2{margin:0 0 8px;font-size:26px;letter-spacing:-.025em;line-height:1.15}
+.sumtop p{margin:0 0 18px;color:var(--mut);font-size:15px;max-width:54ch}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{display:grid;gap:2px;text-align:left;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--p1);transition:transform .15s,border-color .15s,background .15s;animation:in .35s ease-out both}
+.kpi:hover{transform:translateY(-2px);border-color:var(--line2);background:var(--p2)}
+.kpi b{font-size:32px;font-weight:750;letter-spacing:-.03em;line-height:1.1;color:var(--mut)}
+.kpi span{font-weight:650}
+.kpi small{color:var(--mut);font-size:12px}
+.kpi.hot b{color:var(--bad)}.kpi.good b{color:var(--ok)}.kpi.acc b{color:var(--tx)}
 @media (max-width:860px){
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero{grid-template-columns:1fr;gap:20px}.art{max-width:200px;order:-1}
+ .sumtop{flex-direction:column;text-align:center;padding:20px}.sumtop .rowbtns{justify-content:center}.sumtop p{margin-inline:auto}
  .results{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
  .side{border-right:0;border-bottom:1px solid var(--line);padding:8px 10px;gap:8px;max-height:46vh}
  .side h4{display:none}
@@ -1045,16 +1123,18 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
       h('button', { class: 'brand', onclick: goHome, title: `${APP} · ${t('home')}`, 'aria-label': `${APP} · ${t('home')}` }, h('i', { class: 'logo' }, logo()), h('span', null, APP)),
       DEMO && h('span', { class: 'chip acc' }, t('demo')),
       h('div', { class: 'me grow' }, me && S.me.username && h('b', null, '@' + S.me.username), me && S.me.followers != null && (R.meNum = h('span', { class: 'num' }, meText()))),
-      results && h('div', { class: 'searchbox' }, icon('search'), R.search = h('input', { type: 'search', placeholder: t('search'), value: S.search, 'aria-label': t('search'), oninput: e => { clearTimeout(timer); const v = e.target.value; timer = setTimeout(() => { S.search = v; renderList(); renderToolbar(); renderAction(); }, 110); } })),
+      results && h('div', { class: 'searchbox' }, icon('search'), R.search = h('input', { type: 'search', placeholder: t('search'), value: S.search, 'aria-label': t('search'), oninput: e => { clearTimeout(timer); const v = e.target.value; timer = setTimeout(() => { S.search = v; if (S.tab === 'sum') { S.tab = 'non'; renderSide(); } renderList(); renderToolbar(); renderAction(); }, 110); } })),
       btn('ghost', S.lang.toUpperCase(), () => { S.lang = S.lang === 'es' ? 'en' : 'es'; ls.set(K.lang, S.lang); renderAll(); }, null, { title: t('lang'), 'aria-label': t('lang') }),
       btn('sq', '', openSettings, 'sliders', { title: t('settings'), 'aria-label': t('settings') }),
       btn('sq ghost', '', hide, 'x', { title: t('close'), 'aria-label': t('close') }));
   }
   function homeView() {
     return h('main', { class: 'home' }, h('div', { class: 'hero' },
-      h('span', { class: 'eyebrow' }, t('eyebrow')), h('h1', null, t('title')), h('p', null, t('desc')),
-      h('div', { class: 'cta' }, btn('pri lg', t('scan'), runScan, 'search'), S.cached && btn('lg', t('loadLast', fmtDate(S.cached.at)), loadCached)),
-      h('div', { class: 'points' }, [1, 2, 3].map(i => h('div', { class: 'point' }, h('b', null, t('p' + i)), h('span', null, t('p' + i + 'd'))))),
+      h('div', null,
+        h('span', { class: 'eyebrow' }, t('eyebrow')), h('h1', null, t('title')), h('p', null, t('desc')),
+        h('div', { class: 'cta' }, btn('pri lg', t('scan'), runScan, 'search'), S.cached && btn('lg', t('loadLast', fmtDate(S.cached.at)), loadCached))),
+      orbitArt(),
+      h('ol', { class: 'steps' }, [1, 2, 3].map(i => h('li', null, h('i', { class: 'num' }, String(i)), h('div', null, h('b', null, t('s' + i)), h('span', null, t('s' + i + 'd')))))),
       credit()));
   }
   const meter = key => h('div', { class: 'meter', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100' }, R[key] = h('i'));
@@ -1062,9 +1142,10 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
   function scanView() {
     const job = S.job;
     const stat = (label, key) => h('div', { class: 'stat' }, h('span', null, label), R[key] = h('b', { class: 'num' }, '0'));
-    return h('main', { class: 'center' }, h('div', { class: 'card' },
-      h('span', { class: 'eyebrow' }, t('scanning')), R.big = h('div', { class: 'big num' }, '0%'), R.sub = h('div', { class: 'sub' }, t('phF')),
-      meter('meter'),
+    return h('main', { class: 'center' }, h('div', { class: 'card scan' },
+      h('span', { class: 'eyebrow' }, t('scanning')),
+      ring('ring', R.big = h('b', { class: 'num', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100' }, '0%')),
+      R.sub = h('div', { class: 'sub' }, t('phF')),
       h('div', { class: 'stats' }, stat(t('loadedF'), 'sF'), stat(t('loadedG'), 'sG'), stat(t('foundNon'), 'sN')),
       R.eta = h('div', { class: 'sub' }, t('etaCalc')),
       h('div', { class: 'rowbtns', style: { marginTop: '16px' } },
@@ -1086,7 +1167,7 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
     if (job.type === 'scan') {
       const pct = scanPct(job); if (R.bar) R.bar.style.width = pct + '%';
       if (!R.big) return;
-      R.big.textContent = Math.floor(pct) + '%'; setMeter(R.meter, pct);
+      R.big.textContent = Math.floor(pct) + '%'; R.big.setAttribute('aria-valuenow', String(Math.round(pct))); setRing(R.ring, pct);
       R.sub.textContent = waitTxt || (t(job.phase === 'followers' ? 'phF' : 'phG') + (job.pass > 1 ? ' · ' + t('passN', job.pass) : ''));
       const of = (n, total) => total != null ? `${nf(n)} / ${nf(total)}` : nf(n);
       R.sF.textContent = of(job.f, S.me?.followers); R.sG.textContent = of(job.g, S.me?.following); R.sN.textContent = nf(job.non);
@@ -1133,6 +1214,22 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
       h('span', { class: 'i num' }, `${e.n}/${S.job.total}`)));
   }
 
+  // Resumen: lo primero que se ve tras un escaneo.
+  function summaryView() {
+    const c = S.cats, sc = S.scan, fol = sc.following.length, non = c.non.length, back = fol - non, pct = fol ? Math.round(back / fol * 100) : 0;
+    const kpi = (id, n, label, hint, cls, i) => h('button', { type: 'button', class: 'kpi ' + (n ? cls : ''), style: { animationDelay: i * 45 + 'ms' }, onclick: () => setTab(id) }, countUp(h('b', { class: 'num' }, ''), n), h('span', null, label), h('small', null, hint));
+    const nonShown = c.non.filter(u => !isWhite(u)).length, full = sc.complete;
+    const view = h('div', { class: 'sum' },
+      h('section', { class: 'sumtop' },
+        ring('sumRing', [h('b', { class: 'num' }, pct + '%'), h('span', null, t('sumBackL'))]),
+        h('div', null, h('h2', null, t('sumTitle')), h('p', null, t('sumLine', nf(fol), nf(back), nf(non))),
+          h('div', { class: 'rowbtns' }, btn('pri', `${t('sumSee')} (${nf(nonShown)})`, () => setTab('non'), 'userx', { disabled: !nonShown }), btn('', t('rescan'), runScan, 'refresh')))),
+      h('div', { class: 'kpis' },
+        kpi('non', nonShown, t('tNon'), t('kNon'), 'hot', 0), kpi('lost', c.lost.length, t('tLost'), t('kLost'), 'hot', 1), kpi('gained', c.gained.length, t('tGained'), t('kGained'), 'good', 2),
+        full && kpi('fans', c.fans.length, t('tFans'), t('kFans'), 'acc', 3), full && kpi('mutual', c.mutual.length, t('tMutual'), t('kMutual'), 'acc', 4), kpi('white', c.white.length, t('tWhite'), t('kWhite'), 'acc', 5)));
+    const el = R.sumRing; requestAnimationFrame(() => requestAnimationFrame(() => setRing(el, pct)));
+    return view;
+  }
   function resultsView() {
     return h('main', { class: 'results' }, R.side = h('aside', { class: 'side' }),
       h('section', { class: 'main' }, h('div', null, R.toolbar = h('div', { class: 'toolbar' }), R.abc = h('div', { class: 'abc', role: 'group', 'aria-label': t('initials'), hidden: true })), R.list = h('div', { class: 'list' }), R.action = h('div', { class: 'action' })));
@@ -1150,13 +1247,13 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
   function renderSide() {
     if (!R.side) return;
     const c = S.cats, f = S.filters, sc = S.scan;
-    const count = id => id === 'non' ? c.non.filter(u => !isWhite(u)).length : c[id].length;
+    const count = id => id === 'non' ? c.non.filter(u => !isWhite(u)).length : (c[id] || []).length;
     const chk = (key, label) => h('label', null, h('input', { type: 'checkbox', checked: f[key], onchange: e => { f[key] = e.target.checked; savePrefs(); S.selected.clear(); renderList(); renderToolbar(); renderAction(); } }), label);
     const quick = (label, test) => btn('sm', label, () => { for (const u of V) if (test(u)) S.selected.add(u.id); syncChecks(); updateSel(); });
     const invert = btn('sm', t('invert'), () => { for (const u of V) S.selected.has(u.id) ? S.selected.delete(u.id) : S.selected.add(u.id); syncChecks(); updateSel(); });
     const wide = !window.matchMedia('(max-width:860px)').matches;
     R.side.replaceChildren(
-      h('div', null, h('h4', null, t('lists')), h('nav', { class: 'nav', 'aria-label': t('lists') }, TABS.map(([id, key]) => h('button', { type: 'button', class: 'tab' + (S.tab === id ? ' on' : '') + (id === 'lost' && c.lost.length ? ' hot' : ''), 'aria-current': S.tab === id ? 'page' : null, onclick: () => setTab(id) }, h('span', null, t(key)), h('span', { class: 'n num' }, nf(count(id))))))),
+      h('div', null, h('h4', null, t('lists')), h('nav', { class: 'nav', 'aria-label': t('lists') }, TABS.map(([id, key]) => h('button', { type: 'button', class: 'tab' + (S.tab === id ? ' on' : '') + (id === 'lost' && c.lost.length ? ' hot' : ''), 'aria-current': S.tab === id ? 'page' : null, onclick: () => setTab(id) }, h('span', null, t(key)), id !== 'sum' && h('span', { class: 'n num' }, nf(count(id))))))),
       h('details', { class: 'opts', open: wide }, h('summary', null, t('options')),
         h('div', null, h('h4', null, t('show')), h('div', { class: 'checks' }, chk('verified', t('fVerified')), chk('private', t('fPrivate')), chk('nopic', t('fNoPic')))),
         h('div', null, h('h4', null, t('quick')), h('div', { class: 'wrapbtns' }, quick(t('fVerified'), u => u.ver), quick(t('fPrivate'), u => u.priv), quick(t('fNoPic'), noPic), invert)),
@@ -1165,6 +1262,7 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
   }
   function renderToolbar() {
     if (!R.toolbar) return;
+    R.toolbar.hidden = S.tab === 'sum'; if (R.toolbar.hidden) return;
     const list = V, all = list.length > 0 && list.every(u => S.selected.has(u.id));
     const sort = h('select', { 'aria-label': t('sort'), onchange: e => { S.sort = e.target.value; S.initial = null; lastId = null; savePrefs(); renderList(); updateSel(); } }, [['az', 'sortAz'], ['za', 'sortZa'], ['naz', 'sortNaz'], ['nza', 'sortNza'], ['def', 'sortDef']].map(([v, k]) => h('option', { value: v }, t(k))));
     sort.value = S.sort;
@@ -1226,6 +1324,7 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
     if (sc && Date.now() - sc.at > STALE_SCAN && S.tab !== 'white') notes.push(h('div', { class: 'note' }, t('wStale', fmtDate(sc.at))));
     if (S.tab === 'lost' && V.length) notes.push(h('div', { class: 'note' }, t('hLost')));
     if (S.tab === 'gained' && V.length && sc?.prevAt) notes.push(h('div', { class: 'note' }, t('hGained', fmtDate(sc.prevAt))));
+    if (S.tab === 'sum' && sc) { box.replaceChildren(...notes, summaryView()); box.scrollTop = 0; return; }
     if (!V.length) {
       const first = sc && !sc.prevAt, total = (S.cats[S.tab] || []).length;
       const shortG = sc && !sc.complete && (S.tab === 'fans' || S.tab === 'mutual');

@@ -67,9 +67,17 @@ Haz clic en la zona de escribir de la consola, pega con `Ctrl` + `V` (en Mac, `C
 
 Órbita aparece ocupando toda la pantalla. Pulsa **Iniciar escaneo** y espera. Puede tardar unos minutos si sigues a mucha gente o tienes muchos seguidores; verás el porcentaje avanzar.
 
+![Escaneo en marcha](assets/captura-escaneo.jpg)
+
 Ya puedes cerrar el panel de la consola, no hace falta tenerlo abierto.
 
 ## Cómo se ve
+
+Al terminar el escaneo verás el **Resumen**: qué porcentaje de la gente que sigues te sigue de vuelta y un número por cada lista. Pulsa cualquier tarjeta para abrir esa lista.
+
+![Resumen de Órbita](assets/captura-resumen.jpg)
+
+Dentro de cada lista:
 
 ![Listas de Órbita](assets/captura-listas.jpg)
 
