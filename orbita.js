@@ -155,7 +155,7 @@
       eGained: 'Sin seguidores nuevos desde el escaneo anterior.', eGainedFirst: 'Aparecerán aquí a partir del segundo escaneo.',
       eFans: 'Sigues a todos tus seguidores.', eMutual: 'Sin seguidores mutuos.', eWhite: 'Tu lista blanca está vacía. Pulsa la estrella de una cuenta para protegerla.', eFilter: 'Ninguna cuenta coincide con la búsqueda o los filtros.',
       eShort: 'El escaneo se interrumpió antes de terminar tu lista de seguidos, así que esta lista no se puede calcular. Vuelve a escanear más tarde.', passN: 'pasada %s',
-      wFollowingShort: 'Instagram ha devuelto %s de tus %s seguidos: no lista las cuentas desactivadas y a veces omite otras. Esta lista puede estar incompleta y «No sigues de vuelta» puede incluir cuentas que sí sigues.',
+      wFollowingShort: 'Instagram ha devuelto %s de tus %s seguidos: a veces omite algunas cuentas. Esta lista puede estar incompleta y «No sigues de vuelta» puede incluir cuentas que sí sigues.',
       hLost: 'Registro acumulado: cada cuenta lleva la fecha en que se detectó. Puede incluir cuentas desactivadas o eliminadas.', hGained: 'Seguidores nuevos desde el %s.',
       wPartial: 'Escaneo incompleto: se interrumpió antes de revisar todas las cuentas. El unfollow está desactivado; vuelve a escanear más tarde.',
       wShort: 'El escaneo contiene %s seguidores y tu perfil indica %s. «No te siguen» puede incluir gente que sí te sigue. Este escaneo no se guarda en el historial; repítelo más tarde.',
@@ -219,7 +219,7 @@
       eGained: 'No new followers since the previous scan.', eGainedFirst: 'They will show up here from the second scan on.',
       eFans: 'You follow all of your followers.', eMutual: 'No mutual followers.', eWhite: 'Your whitelist is empty. Click an account’s star to protect it.', eFilter: 'No account matches the search or filters.',
       eShort: 'The scan was interrupted before your following list was complete, so this list cannot be computed. Scan again later.', passN: 'pass %s',
-      wFollowingShort: 'Instagram returned %s of your %s following: it does not list deactivated accounts and sometimes omits others. This list may be incomplete, and “You don’t follow back” may include accounts you do follow.',
+      wFollowingShort: 'Instagram returned %s of your %s following: it sometimes omits a few accounts. This list may be incomplete, and “You don’t follow back” may include accounts you do follow.',
       hLost: 'Cumulative log: each account carries the date it was detected. May include deactivated or deleted accounts.', hGained: 'New followers since %s.',
       wPartial: 'Incomplete scan: it was interrupted before every account was checked. Unfollow is disabled; scan again later.',
       wShort: 'The scan contains %s followers and your profile reports %s. “Don’t follow back” may include people who do follow you. This scan is not saved to history; try again later.',
@@ -446,16 +446,30 @@
   const real = {
     uid: () => cookie('ds_user_id'),
     async me(uid) {
-      // 1) El perfil propio, como una carga de página normal. Los endpoints de info de usuario responden 429 en la web.
+      // 1) La misma consulta con la que la web de Instagram pinta tu perfil: son las cifras exactas que ves en él.
+      //    Su identificador cambia con cada despliegue de Instagram, así que se toma del módulo ya cargado en la página.
+      try {
+        const q = typeof window.require === 'function' ? window.require('PolarisProfilePageContentQuery.graphql') : null, tk = q?.params?.id ? await getTokens() : null;
+        if (tk) {
+          const vars = { enable_integrity_filters: true, id: String(uid), render_surface: 'PROFILE' };
+          for (const k in q.params.providedVariables || {}) { try { vars[k] = q.params.providedVariables[k].get(); } catch { vars[k] = false; } }
+          const body = new URLSearchParams({ fb_dtsg: tk.fbDtsg, lsd: tk.lsd, fb_api_caller_class: 'RelayModern', fb_api_req_friendly_name: 'PolarisProfilePageContentQuery', variables: JSON.stringify(vars), server_timestamps: 'true', doc_id: String(q.params.id) });
+          const res = await fetch('/api/graphql', { method: 'POST', credentials: 'same-origin', headers: headers({ 'Content-Type': 'application/x-www-form-urlencoded', 'X-FB-LSD': tk.lsd, 'X-FB-Friendly-Name': 'PolarisProfilePageContentQuery' }), body: body.toString(), signal: timeoutSignal() });
+          if (loginRedirect(res) || res.status === 401) throw new ApiError(res.status, 'sin sesión', 'session');
+          let u = null; try { u = JSON.parse((await res.text()).replace(/^for \(;;\);/, ''))?.data?.user; } catch { /* */ }
+          if (u && String(u.pk ?? u.id) === String(uid) && Number.isSafeInteger(u.follower_count) && Number.isSafeInteger(u.following_count)) return { username: str(u.username), followers: u.follower_count, following: u.following_count, approx: false };
+        }
+      } catch (e) { if (e instanceof ApiError && e.kind === 'session') throw e; console.warn('[Órbita] no se pudo consultar el perfil', e); }
+      // 2) Respaldo: la descripción de la página del perfil. Instagram la actualiza con retraso, así que se trata como cifra aproximada.
       try {
         const v = typeof window.require === 'function' ? window.require('PolarisViewer') : null, name = v && String(v.id) === String(uid) ? str(v.data?.username) : '';
         if (validName(name)) {
           const res = await fetch('/' + encodeURIComponent(name) + '/', { credentials: 'same-origin', signal: timeoutSignal() });
           if (loginRedirect(res) || res.status === 401) throw new ApiError(res.status, 'sin sesión', 'session');
-          const c = res.ok ? parseCounts(await res.text()) : null; if (c) return { username: name, ...c };
+          const c = res.ok ? parseCounts(await res.text()) : null; if (c) return { username: name, ...c, approx: true };
         }
       } catch (e) { if (e instanceof ApiError && e.kind === 'session') throw e; console.warn('[Órbita] no se pudo leer el perfil propio', e); }
-      // 2) Respaldo: el endpoint clásico, un solo intento.
+      // 3) Último recurso: el endpoint clásico, un solo intento.
       try { const u = (await apiGet(`/api/v1/users/${uid}/info/`)).user; if (u && Number.isFinite(u.follower_count) && Number.isFinite(u.following_count)) return { username: str(u.username), followers: u.follower_count, following: u.following_count, approx: false }; } catch (e) { console.warn('[Órbita] no se pudieron leer los contadores del perfil', e); if (e instanceof ApiError && e.kind === 'session') throw e; }
       return null;
     },

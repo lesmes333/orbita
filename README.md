@@ -138,7 +138,7 @@ Hay que volver a pegar el código cada vez que recargas Instagram. Tus listas, t
 Queda un botón verde flotante, **Órbita**, abajo a la derecha de Instagram. Púlsalo.
 
 **El número de seguidos no coincide con el de mi perfil.**
-Instagram cuenta en tu perfil cuentas desactivadas que luego no aparecen en la lista. Órbita lo avisa cuando pasa.
+Órbita muestra las mismas cifras que ves en tu perfil. Si alguna vez la lista que devuelve Instagram se queda corta, Órbita lo avisa en pantalla.
 
 **Me sale un aviso de que el escaneo no es fiable.**
 Instagram a veces devuelve las listas incompletas. Órbita lo detecta, no guarda ese escaneo y te pide repetirlo más tarde, para no enseñarte datos falsos.
@@ -197,7 +197,7 @@ Las claves conservan el prefijo `iu` de la versión anterior (*Instagram Unfollo
 | --- | --- | --- |
 | Listas de seguidores y seguidos | `/api/v1/friendships/{id}/followers/` y `/following/` | Funciona; `following` devuelve repetidos y huecos |
 | Comprobación previa de cada cuenta | Las mismas listas con `?query=usuario`, comparando por ID | Funciona |
-| Contadores del perfil | Descripción de la página del perfil propio | Funciona |
+| Contadores del perfil | La misma consulta que usa la web para pintar el perfil (`PolarisProfilePageContentQuery`) | Funciona, cifras exactas. La descripción de la página del perfil queda solo como respaldo: Instagram la actualiza con retraso y puede venir inflada |
 | Dejar de seguir | `/api/v1/friendships/destroy/{id}/` | Funciona |
 | — | `friendships/show`, `show_many`, `users/{id}/info`, `users/web_profile_info` | No disponibles en la web |
 
