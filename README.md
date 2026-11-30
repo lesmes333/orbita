@@ -106,11 +106,13 @@ Por eso espera unos segundos entre cada cuenta y hace **una pausa larga cada 5**
 
 | Ritmo | Entre cada cuenta | Pausa larga cada 5 | Máximo en 24 horas |
 | --- | --- | --- | --- |
-| Seguro | 7 segundos | 7 minutos | 100 |
-| Equilibrado (por defecto) | 4 segundos | 3 minutos y medio | 150 |
-| Rápido | 2,5 segundos | 1 minuto y medio | 200 |
+| Seguro | 7 segundos | 7 minutos | 150 |
+| Equilibrado (por defecto) | 4 segundos | 3 minutos y medio | 250 |
+| Rápido | 2,5 segundos | 1 minuto y medio | 400 |
 
-Puedes cambiar el ritmo en **Ajustes** (el botón de los tres deslizadores, arriba a la derecha). Cuanto más rápido, más riesgo de bloqueo.
+El máximo en 24 horas existe porque Instagram vigila cuántas cuentas dejas de seguir al día: si te pasas, bloquea la acción durante horas o días. Al llegar al máximo, Órbita se detiene y puedes continuar al día siguiente.
+
+Puedes cambiar el ritmo y el máximo en **Ajustes** (el botón de los tres deslizadores, arriba a la derecha). Cuanto más rápido, más riesgo de bloqueo.
 
 ### Proteger cuentas: la lista blanca
 
