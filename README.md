@@ -160,6 +160,12 @@ Instagram a veces devuelve las listas incompletas. Órbita lo detecta, no guarda
 **Instagram me ha bloqueado la acción.**
 Órbita se detiene sola y no deja reintentar hasta pasadas unas horas. Espera, y la próxima vez usa el ritmo **Seguro** con menos cuentas.
 
+**¿Sigue funcionando si el ordenador entra en reposo?**
+No. En reposo el ordenador lo detiene todo, también el navegador. Al despertarlo, Órbita continúa sola por donde iba. Para colas largas, desactiva la suspensión mientras trabaja: en Windows, Configuración → Sistema → Energía → "Poner el dispositivo en suspensión" → Nunca; en Mac, Ajustes del Sistema → Batería (o Pantalla de bloqueo) y evita que entre en reposo. Que se apague solo la pantalla no afecta.
+
+**¿Puedo usar otras pestañas mientras tanto?**
+Sí, pero el navegador ralentiza las pestañas que no se ven y la cola irá más lenta. Lo más rápido es dejar Instagram en su propia ventana, a la vista.
+
 **¿Está en inglés?**
 Sí. Pulsa el botón **ES** de arriba a la derecha para cambiar a inglés.
 
