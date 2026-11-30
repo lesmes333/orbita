@@ -1021,6 +1021,8 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
     }
     S.job = null; S.view = 'home'; renderAll();
   }
+  // Contadores de la cabecera: los del perfil en el momento del escaneo, descontando a quienes has dejado de seguir desde entonces.
+  const meText = () => { const gone = S.scan && S.scan.uid === S.me.id ? doneRead(S.scan.uid, S.scan.at).length : 0; return `${nf(S.me.followers)} ${t('followers')} · ${nf(Math.max(0, S.me.following - gone))} ${t('following')}`; };
   function topBar() {
     const me = S.me && S.view !== 'home';
     const results = S.view === 'results' && !S.job;
@@ -1028,7 +1030,7 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
     return h('header', { class: 'top' },
       h('button', { class: 'brand', onclick: goHome, title: `${APP} · ${t('home')}`, 'aria-label': `${APP} · ${t('home')}` }, h('i', { class: 'logo' }, logo()), h('span', null, APP)),
       DEMO && h('span', { class: 'chip acc' }, t('demo')),
-      h('div', { class: 'me grow' }, me && S.me.username && h('b', null, '@' + S.me.username), me && S.me.followers != null && h('span', { class: 'num' }, `${nf(S.me.followers)} ${t('followers')} · ${nf(S.me.following)} ${t('following')}`)),
+      h('div', { class: 'me grow' }, me && S.me.username && h('b', null, '@' + S.me.username), me && S.me.followers != null && (R.meNum = h('span', { class: 'num' }, meText()))),
       results && h('div', { class: 'searchbox' }, icon('search'), R.search = h('input', { type: 'search', placeholder: t('search'), value: S.search, 'aria-label': t('search'), oninput: e => { clearTimeout(timer); const v = e.target.value; timer = setTimeout(() => { S.search = v; renderList(); renderToolbar(); renderAction(); }, 110); } })),
       btn('ghost', S.lang.toUpperCase(), () => { S.lang = S.lang === 'es' ? 'en' : 'es'; ls.set(K.lang, S.lang); renderAll(); }, null, { title: t('lang'), 'aria-label': t('lang') }),
       btn('sq', '', openSettings, 'sliders', { title: t('settings'), 'aria-label': t('settings') }),
@@ -1063,6 +1065,7 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
   };
   function renderStatus() {
     const job = S.job;
+    if (R.meNum && S.me?.followers != null) R.meNum.textContent = meText();
     if (!job) { if (R.bar) R.bar.style.width = '0'; return; }
     const waitTxt = job.paused ? t('paused') : job.wait ? t(job.wait.label, fmtClock(job.wait.left)) : null;
     const setPause = () => { if (R.pause) R.pause.replaceChildren(icon(job.paused ? 'play' : 'pause'), h('span', null, t(job.paused ? 'resume' : 'pause'))); };
