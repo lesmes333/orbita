@@ -21,7 +21,7 @@
   const APP_ID = '936619743392459', ASBD_ID = '359341';
   const NO_PIC_IDS = ['44884218_345707102882519_2446069589734326272_n', '464760996_1254146839119862_3605321457742435801_n'];
   const DAY = 86400000, SCAN_COOLDOWN = 600000, BLOCK_BASE = 2 * 3600000, BLOCK_MAX = DAY, STALE_SCAN = DAY, TOKEN_TTL = 6 * 3600000, FETCH_TIMEOUT = 30000, CHUNK = 80;
-  const K = { white: 'iu_whitelisted-results', lang: 'iu_language', blocked: 'iu_blocked_until', blockLvl: 'iu2_block_level', scanBlocked: 'iu2_scan_blocked', oldTimings: 'iu_timings', cfg: 'iu2_settings', daily: 'iu2_daily', ui: 'iu2_ui' }; // las claves conservan el prefijo antiguo para no perder datos al actualizar
+  const K = { white: 'iu_whitelisted-results', lang: 'iu_language', blocked: 'iu_blocked_until', blockLvl: 'iu2_block_level', scanBlocked: 'iu2_scan_blocked', oldTimings: 'iu_timings', cfg: 'iu2_settings', daily: 'iu2_daily', ui: 'iu2_ui', done: 'iu2_done' }; // las claves conservan el prefijo antiguo para no perder datos al actualizar
 
   /* ───────────── almacenamiento ───────────── */
   const ls = {
@@ -659,6 +659,7 @@
     if (!sc || sc.uid !== uid || !Array.isArray(sc.followers) || !Array.isArray(sc.following)) {
       S.cached = null; renderAll(); return toast(t('historyChanged'), 'warn');
     }
+    const gone = new Set(doneRead(uid, sc.at)); if (gone.size) sc.following = sc.following.filter(u => !gone.has(u.id));
     S.scan = sc; S.me = sc.me || { id: uid }; S.lostLog = Array.isArray(history.lost) ? history.lost : [];
     S.selected.clear(); S.tab = 'non'; S.view = 'results'; derive(); upgradeWhite(); renderAll();
     toast(t('loaded', fmtDate(sc.at)));
@@ -683,7 +684,11 @@
     try { ok = await confirmDlg(t('cTitle', nf(list.length)), t('cBody', fmtDur(estUnfollow(list.length))), { danger: true, ok: t('unfollowN', list.length), notes }); } finally { S.confirming = false; }
     if (ok && !jobActive()) runUnfollow(list, { uid, skipFollowers: fromNon });
   }
-  const dropFollowing = u => { if (S.scan) S.scan.following = S.scan.following.filter(x => x.id !== u.id); };
+  // Cuentas que ya no sigues desde el último escaneo. El escaneo guardado no se modifica; esta lista se le aplica al cargarlo,
+  // para que quien ya dejaste de seguir no vuelva a aparecer. Se descarta sola en cuanto hay un escaneo nuevo.
+  const doneKey = uid => K.done + ':' + uid;
+  const doneRead = (uid, at) => { const d = ls.get(doneKey(uid), null); return d && d.at === at && Array.isArray(d.ids) ? d.ids.filter(x => typeof x === 'string') : []; };
+  const dropFollowing = u => { if (!S.scan) return; S.scan.following = S.scan.following.filter(x => x.id !== u.id); ls.set(doneKey(S.scan.uid), { at: S.scan.at, ids: [...new Set([...doneRead(S.scan.uid, S.scan.at), u.id])] }); };
   async function runUnfollow(list, opt) {
     const job = S.job = { type: 'unfollow', uid: opt.uid, opt, total: list.length, done: 0, ok: 0, fail: 0, skip: 0, log: [], paused: false, cancelled: false, wait: null, reason: null, finished: false, exit: false };
     S.view = 'queue'; renderAll();
@@ -1301,7 +1306,7 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
         if (!(await confirmDlg(t('dataQ'), t('dataD'), { danger: true }))) return;
         if (uid !== api.uid()) return toast(t('accountChanged'), 'warn');
         S.historyEpoch++;
-        await idb.clear(uid);
+        await idb.clear(uid); ls.del(doneKey(uid));
         S.cached = null; S.lostLog = []; S.scan = null; S.me = null; S.job = null; S.selected.clear(); S.view = 'home'; derive(); renderAll(); toast(t('dataDone'), 'ok');
       } catch { toast(t('historyDeleteFailed'), 'err'); }
       finally { S.confirming = false; }
