@@ -106,6 +106,10 @@ Dentro de cada lista:
 
 A partir de ahí Órbita lo hace solo. Deja la pestaña abierta y no cierres el navegador.
 
+El título de la pestaña muestra por dónde va (por ejemplo "12/63 · Órbita"), así puedes seguirlo mientras haces otra cosa.
+
+Si la detienes a medias, verás arriba del registro las cuentas que **quedaron pendientes**, con un botón para **continuar con ellas** y otro para copiarlas. Pulsa cualquiera de los contadores (Correctos, Fallidos, Omitidas, Pendientes) para ver solo esas.
+
 ### "Se ha quedado parado": las pausas son normales
 
 Órbita **va despacio a propósito**. Si dejara de seguir a mucha gente de golpe, Instagram lo detectaría y podría bloquearte la cuenta unas horas.

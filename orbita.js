@@ -184,7 +184,8 @@
       qNoverify: 'No se pudo verificar', qNoverifyD: 'Instagram no deja comprobar ahora mismo la relación con estas cuentas. No se ha enviado nada más; inténtalo más tarde.',
       qBusy: 'Ya hay una cola en otra pestaña', qBusyD: 'Espera a que termine o detenla allí.', qStorage: 'No se pudo registrar el límite', qStorageD: 'El almacenamiento del navegador falló y no se puede contar el límite de 24 h.',
       ok: 'Correctos', failed: 'Fallidos', skipped: 'Omitidas', pending: 'Pendientes', today: 'Últimas 24 h',
-      back: 'Volver a resultados', retry: 'Reintentar fallidos (%s)', lOk: 'Dejaste de seguir a', lFail: 'No se pudo dejar de seguir a', lSkip: 'Omitida',
+      back: 'Volver a resultados', retry: 'Reintentar fallidos (%s)', lPend: 'Pendiente:', cont: 'Continuar con las %s pendientes', copyPend: 'Copiar pendientes', filterBy: 'Ver solo: %s', pendHint: 'Quedaron %s cuentas sin procesar. Están arriba del registro y siguen seleccionadas en la lista.',
+      lOk: 'Dejaste de seguir a', lFail: 'No se pudo dejar de seguir a', lSkip: 'Omitida',
       skWhite: 'protegida', skUnknown: 'no se pudo verificar', skNotFollowing: 'ya no aparece entre tus seguidos', skFollows: 'ahora te sigue',
       sTitle: 'Ajustes', preset: 'Ritmo', prSafe: 'Seguro', prBalanced: 'Equilibrado', prFast: 'Rápido', gScan: 'Escaneo', gUnf: 'Unfollow',
       scanDelay: 'Espera entre páginas', scanPause: 'Pausa larga', scanPauseEvery: 'Pausa larga cada', pageSize: 'Usuarios por petición',
@@ -251,7 +252,8 @@
       qNoverify: 'Could not verify', qNoverifyD: 'Instagram is not letting the relationship be checked right now. Nothing else was sent; try again later.',
       qBusy: 'A queue is already running in another tab', qBusyD: 'Wait for it to finish or stop it there.', qStorage: 'Could not record the limit', qStorageD: 'Browser storage failed, so the 24 h limit cannot be counted.',
       ok: 'Succeeded', failed: 'Failed', skipped: 'Skipped', pending: 'Pending', today: 'Last 24 h',
-      back: 'Back to results', retry: 'Retry failed (%s)', lOk: 'Unfollowed', lFail: 'Could not unfollow', lSkip: 'Skipped',
+      back: 'Back to results', retry: 'Retry failed (%s)', lPend: 'Pending:', cont: 'Continue with the %s pending', copyPend: 'Copy pending', filterBy: 'Show only: %s', pendHint: '%s accounts were left unprocessed. They are at the top of the log and are still selected in the list.',
+      lOk: 'Unfollowed', lFail: 'Could not unfollow', lSkip: 'Skipped',
       skWhite: 'protected', skUnknown: 'could not verify', skNotFollowing: 'no longer in your following list', skFollows: 'now follows you',
       sTitle: 'Settings', preset: 'Pace', prSafe: 'Safe', prBalanced: 'Balanced', prFast: 'Fast', gScan: 'Scan', gUnf: 'Unfollow',
       scanDelay: 'Wait between pages', scanPause: 'Long pause', scanPauseEvery: 'Long pause every', pageSize: 'Users per request',
@@ -710,7 +712,7 @@
   const doneRead = (uid, at) => { const d = ls.get(doneKey(uid), null); return d && d.at === at && Array.isArray(d.ids) ? d.ids.filter(x => typeof x === 'string') : []; };
   const dropFollowing = u => { if (!S.scan) return; S.scan.following = S.scan.following.filter(x => x.id !== u.id); ls.set(doneKey(S.scan.uid), { at: S.scan.at, ids: [...new Set([...doneRead(S.scan.uid, S.scan.at), u.id])] }); };
   async function runUnfollow(list, opt) {
-    const job = S.job = { type: 'unfollow', uid: opt.uid, opt, total: list.length, done: 0, ok: 0, fail: 0, skip: 0, log: [], paused: false, cancelled: false, wait: null, reason: null, finished: false, exit: false };
+    const job = S.job = { type: 'unfollow', uid: opt.uid, opt, list, filter: null, total: list.length, done: 0, ok: 0, fail: 0, skip: 0, log: [], paused: false, cancelled: false, wait: null, reason: null, finished: false, exit: false };
     S.view = 'queue'; renderAll();
     const body = async () => {
       let streak = 0, sent = 0, miss = 0;
@@ -954,6 +956,12 @@ select{height:30px;border-radius:7px;border:1px solid var(--line);background:var
 .log.fail{color:#f8b4ae}
 .log.skip .dot{background:var(--mut)}
 .log.skip{color:var(--mut)}
+button.stat{border:1px solid transparent;text-align:left;width:100%;transition:border-color .12s,background .12s}
+button.stat:hover{background:var(--p3)}
+button.stat.on{border-color:var(--acc);background:rgba(198,243,94,.1)}
+.log.pend .dot{background:none;border:2px solid var(--warn,#f0b54a)}
+.log.pend{color:var(--tx)}
+.qlog[data-f=ok] .log:not(.ok),.qlog[data-f=fail] .log:not(.fail),.qlog[data-f=skip] .log:not(.skip),.qlog[data-f=pend] .log:not(.pend){display:none}
 .log a{color:inherit;font-weight:650}
 .log .i{margin-left:auto;color:var(--mut);font-size:12px}
 .layer{position:fixed;inset:0;z-index:2147483200;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
@@ -1158,9 +1166,12 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
     const a = n => 1 - 1 / (1 + n / 150);
     return job.phase === 'followers' ? Math.min(49, 50 * a(job.f)) : Math.min(99, 50 + 50 * a(job.g));
   };
+  let pageTitle = null;
+  const setTitle = txt => { if (txt) { if (pageTitle === null) pageTitle = document.title; if (document.title !== txt) document.title = txt; } else if (pageTitle !== null) { document.title = pageTitle; pageTitle = null; } };
   function renderStatus() {
     const job = S.job;
     if (R.meNum && S.me?.followers != null) R.meNum.textContent = meText();
+    setTitle(job && !job.finished ? (job.type === 'scan' ? Math.floor(scanPct(job)) + '%' : `${job.done}/${job.total}`) + ' · ' + APP : null);
     if (!job) { if (R.bar) R.bar.style.width = '0'; return; }
     const waitTxt = job.paused ? t('paused') : job.wait ? t(job.wait.label, fmtClock(job.wait.left)) : null;
     const setPause = () => { if (R.pause) R.pause.replaceChildren(icon(job.paused ? 'play' : 'pause'), h('span', null, t(job.paused ? 'resume' : 'pause'))); };
@@ -1190,20 +1201,29 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
   const REASONS = { blocked: ['qBlocked', 'qBlockedD'], limit: ['qLimit', 'qLimitD'], stopped: ['qStopped', ''], account: ['qAccount', 'qAccountD'], session: ['qSession', 'qSessionD'], fails: ['qFails', 'qFailsD'], noverify: ['qNoverify', 'qNoverifyD'], busy: ['qBusy', 'qBusyD'], storage: ['qStorage', 'qStorageD'] };
   function queueView() {
     const job = S.job, fin = job.finished, why = REASONS[job.reason] || ['qDone', ''];
-    const stat = (label, key) => h('div', { class: 'stat' }, h('span', null, label), R[key] = h('b', { class: 'num' }, '0'));
+    // cada contador filtra el registro: pulsa «Pendientes» para ver solo quién falta
+    const setFilter = f => { job.filter = job.filter === f ? null : f; if (job.filter) R.qLog.dataset.f = job.filter; else delete R.qLog.dataset.f; for (const b of view.querySelectorAll('.stat')) { const on = b.dataset.f === job.filter; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } };
+    const stat = (label, key, f) => h('button', { type: 'button', class: 'stat' + (job.filter === f ? ' on' : ''), 'data-f': f, 'aria-pressed': String(job.filter === f), title: t('filterBy', label), onclick: () => setFilter(f) }, h('span', null, label), R[key] = h('b', { class: 'num' }, '0'));
     const failed = job.log.filter(e => e.status === 'fail').map(e => e.user);
-    const canRetry = fin && failed.length && !['blocked', 'session', 'account', 'busy', 'storage'].includes(job.reason);
-    R.qLog = h('div', { class: 'qlog' });
+    const pending = fin ? job.list.slice(job.done) : [];
+    const retryable = fin && !['blocked', 'session', 'account', 'busy', 'storage', 'limit'].includes(job.reason);
+    R.qLog = h('div', { class: 'qlog' }); if (job.filter) R.qLog.dataset.f = job.filter;
     const view = h('main', { class: 'queue' }, h('section', { class: 'qhead' },
       h('h2', null, fin ? t(why[0]) : t('qRunning')), R.qBig = h('div', { class: 'big num', style: { fontSize: '46px' } }, ''),
       meter('qMeter'),
-      h('div', { class: 'stats' }, stat(t('ok'), 'qOk'), stat(t('failed'), 'qFail'), stat(t('skipped'), 'qSkip'), stat(t('pending'), 'qPend')),
+      h('div', { class: 'stats' }, stat(t('ok'), 'qOk', 'ok'), stat(t('failed'), 'qFail', 'fail'), stat(t('skipped'), 'qSkip', 'skip'), stat(t('pending'), 'qPend', 'pend')),
       R.qSub = h('div', { class: 'sub' }, fin && why[1] ? t(why[1], fmtDur(blockedLeft())) : ''), R.qEta = h('div', { class: 'sub num' }, fin ? `${t('today')}: ${dailyCount()} / ${S.cfg.maxPerDay}` : ''),
       !fin && h('div', { class: 'note', style: { margin: '14px 0 0' } }, t('pauseHint', S.cfg.unfollowPauseEvery, fmtDur(S.cfg.unfollowPause))),
+      fin && pending.length > 0 && h('div', { class: 'note', style: { margin: '14px 0 0' } }, t('pendHint', nf(pending.length))),
       h('div', { class: 'rowbtns', style: { marginTop: '16px' } }, fin
-        ? [btn('pri', t('back'), () => { S.job = null; S.view = S.scan ? 'results' : 'home'; renderAll(); }, 'back'), canRetry && btn('', t('retry', failed.length), () => runUnfollow(failed, job.opt), 'refresh')]
+        ? [btn('pri', t('back'), () => { S.job = null; S.view = S.scan ? 'results' : 'home'; renderAll(); }, 'back'),
+          retryable && pending.length > 0 && btn('', t('cont', nf(pending.length)), () => runUnfollow(pending, job.opt), 'play'),
+          retryable && failed.length > 0 && btn('', t('retry', failed.length), () => runUnfollow(failed, job.opt), 'refresh'),
+          pending.length > 0 && btn('ghost', t('copyPend'), () => exportList(pending, 'copy'), 'copy')]
         : [R.pause = btn('', t('pause'), () => { job.paused = !job.paused; renderStatus(); }, 'pause'), btn('ghost', t('stop'), () => { job.cancelled = true; }, 'stop')])), R.qLog);
     job.log.forEach(addLog);
+    // al terminar, las cuentas que se quedaron sin procesar aparecen arriba del registro
+    for (let i = pending.length - 1; i >= 0; i--) { const u = pending[i]; R.qLog.prepend(h('div', { class: 'log pend' }, h('i', { class: 'dot' }), h('span', null, t('lPend'), ' ', h('a', { href: profileUrl(u), target: '_blank', rel: 'noreferrer noopener' }, '@' + u.username)), h('span', { class: 'i num' }, `${job.done + i + 1}/${job.total}`))); }
     return view;
   }
   function addLog(e) {
