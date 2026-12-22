@@ -1,6 +1,6 @@
 <picture>
-<source media="(max-width: 600px)" srcset="./assets/cabecera-movil.svg"/>
-<img src="./assets/cabecera.svg" width="100%" alt="Órbita. Quién no te sigue en Instagram y quién se ha ido."/>
+<source media="(max-width: 600px)" srcset="./assets/portada-movil.svg"/>
+<img src="./assets/portada.svg" width="100%" alt="Órbita. Quién no te sigue en Instagram y quién se ha ido."/>
 </picture>
 
 Órbita se abre encima de Instagram, en tu ordenador, y convierte tus seguidores en un mapa. Tú estás en el centro. Cerca giran las cuentas con las que os seguís los dos; lejos, las que no te siguen.
@@ -9,7 +9,7 @@
 
 [Empezar](#empezar) &nbsp; [Qué te enseña](#qué-te-enseña) &nbsp; [Dejar de seguir](#dejar-de-seguir-sin-prisas) &nbsp; [Dudas](#dudas) &nbsp; [Riesgos](#antes-de-usarla)
 
-![Resumen de Órbita: el mapa con tus cuentas y el recuento de cada lista](assets/captura-resumen.jpg)
+![Resumen de Órbita: el mapa con tus cuentas y el recuento de cada lista](assets/orbita-resumen.jpg)
 
 ## Empezar
 
@@ -28,10 +28,12 @@ Necesitas un ordenador con Chrome, Edge, Brave o Firefox. En el móvil no funcio
 4. **Pega el código y pulsa `Enter`.** Si Chrome no te deja pegar, escribe a mano `allow pasting`, pulsa `Enter` y pega otra vez.
 5. **Pulsa "Iniciar escaneo".** Tarda unos minutos. Ya puedes cerrar la consola.
 
+![Pantalla de inicio de Órbita con el botón Iniciar escaneo](assets/orbita-inicio.jpg)
+
 > [!WARNING]
 > Pegar código en la consola da acceso a tu cuenta. Hazlo solo con código en el que confíes y cópialo siempre de este repositorio.
 
-![Escaneo en marcha: tus cuentas van entrando en órbita](assets/captura-escaneo.jpg)
+![Escaneo en marcha: tus cuentas van entrando en órbita](assets/orbita-escaneo.jpg)
 
 ## Qué te enseña
 
@@ -49,11 +51,11 @@ Cada lista tiene su color en toda la herramienta. En el mapa, pasa el ratón par
 
 Si escaneas de vez en cuando, verás también cómo cambian tus seguidores:
 
-![Evolución de seguidores y quién ha llegado o se ha ido](assets/captura-evolucion.jpg)
+![Evolución de seguidores y quién ha llegado o se ha ido](assets/orbita-evolucion.jpg)
 
 Puedes buscar, ordenar, filtrar, saltar por inicial y descargar cada lista en CSV o JSON.
 
-![Lista de cuentas que no te siguen](assets/captura-listas.jpg)
+![Lista de cuentas que no te siguen](assets/orbita-listas.jpg)
 
 <details>
 <summary><b>Atajos de teclado</b></summary>
@@ -74,7 +76,7 @@ Puedes buscar, ordenar, filtrar, saltar por inicial y descargar cada lista en CS
 
 Marca las cuentas, pulsa **Dejar de seguir**, revisa la lista y confirma. Órbita las va quitando de una en una mientras haces otra cosa.
 
-![Cola en marcha: cada cuenta que dejas de seguir sale de la órbita](assets/captura-cola.jpg)
+![Cola en marcha: cada cuenta que dejas de seguir sale de la órbita](assets/orbita-cola.jpg)
 
 **Va despacio a propósito.** Si quitaras muchas de golpe, Instagram podría bloquearte la acción durante horas. Por eso hace una pausa larga cada 5 cuentas. Verás la cuenta atrás y seguirá sola.
 
