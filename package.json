@@ -1,0 +1,14 @@
+{
+  "name": "orbita",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Descubre quién no te sigue en Instagram y quién te ha dejado de seguir.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs --check && node tests/smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  },
+  "type": "module"
+}
