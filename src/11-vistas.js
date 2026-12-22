@@ -44,7 +44,7 @@
     return out;
   }
   function homeView() {
-    const map = orbitMap(h('span', { class: 'sun' }, logo()), [{ k: 'mutual', r: 19, s: 4.4, d: 60, n: 7 }, { k: 'fans', r: 30, s: 3.6, d: 95, n: 9, off: 14 }, { k: 'non', r: 42, s: 4, d: 140, n: 11, off: 31 }], { live: true });
+    const map = orbitMap(h('span', { class: 'sun' }), [{ k: 'mutual', r: 19, s: 4.4, d: 60, n: 7 }, { k: 'fans', r: 30, s: 3.6, d: 95, n: 9, off: 14 }, { k: 'non', r: 42, s: 4, d: 140, n: 11, off: 31 }], { live: true });
     for (const [k, slots] of [['mutual', [0, 1, 3, 4, 6]], ['fans', [0, 2, 3, 6, 8]], ['non', [0, 1, 4, 5, 8]]]) slots.forEach((i, n) => map.put(k, i, {}, { delay: n * 70 }));
     return h('main', { class: 'home sky' }, h('div', { class: 'hero' },
       h('div', { class: 'heroL' },

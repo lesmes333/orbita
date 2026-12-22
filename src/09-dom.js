@@ -23,8 +23,12 @@
   };
   const svgEl = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
   const icon = name => { const s = svgEl('svg', { viewBox: '0 0 24 24', class: 'ic', 'aria-hidden': 'true' }); s.append(svgEl('path', { d: ICONS[name] })); return s; };
-  // Logo: un planeta, su órbita y un satélite.
-  const logo = () => { const s = svgEl('svg', { viewBox: '0 0 24 24', class: 'ic', 'aria-hidden': 'true' }); s.append(svgEl('ellipse', { cx: 12, cy: 12, rx: 10, ry: 4.3, transform: 'rotate(-28 12 12)' }), svgEl('circle', { cx: 12, cy: 12, r: 3.1, class: 'fill' }), svgEl('circle', { cx: 20.8, cy: 7.3, r: 1.7, class: 'fill' })); return s; };
+  // Logo: el mapa en pequeño. Tú en el centro, tu órbita y dos cuentas girando.
+  const logo = () => {
+    const s = svgEl('svg', { viewBox: '0 0 24 24', class: 'mark', 'aria-hidden': 'true' });
+    for (const [cx, cy, r, c] of [[12, 12, 8.6, 'ring'], [12, 12, 4.3, 'sunny'], [18.1, 5.9, 2.7, 'coral'], [4.6, 16.4, 2.1, 'blue']]) s.append(svgEl('circle', { cx, cy, r, class: c }));
+    return s;
+  };
   // El mapa: anillos que giran alrededor del centro, uno por tipo de relación, con las cuentas como satélites.
   // Solo usa transformaciones CSS (las mueve la GPU). Es decorativo: las mismas cuentas están en las listas.
   const calm = () => window.matchMedia('(prefers-reduced-motion:reduce)').matches;

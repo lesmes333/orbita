@@ -906,8 +906,12 @@
   };
   const svgEl = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
   const icon = name => { const s = svgEl('svg', { viewBox: '0 0 24 24', class: 'ic', 'aria-hidden': 'true' }); s.append(svgEl('path', { d: ICONS[name] })); return s; };
-  // Logo: un planeta, su órbita y un satélite.
-  const logo = () => { const s = svgEl('svg', { viewBox: '0 0 24 24', class: 'ic', 'aria-hidden': 'true' }); s.append(svgEl('ellipse', { cx: 12, cy: 12, rx: 10, ry: 4.3, transform: 'rotate(-28 12 12)' }), svgEl('circle', { cx: 12, cy: 12, r: 3.1, class: 'fill' }), svgEl('circle', { cx: 20.8, cy: 7.3, r: 1.7, class: 'fill' })); return s; };
+  // Logo: el mapa en pequeño. Tú en el centro, tu órbita y dos cuentas girando.
+  const logo = () => {
+    const s = svgEl('svg', { viewBox: '0 0 24 24', class: 'mark', 'aria-hidden': 'true' });
+    for (const [cx, cy, r, c] of [[12, 12, 8.6, 'ring'], [12, 12, 4.3, 'sunny'], [18.1, 5.9, 2.7, 'coral'], [4.6, 16.4, 2.1, 'blue']]) s.append(svgEl('circle', { cx, cy, r, class: c }));
+    return s;
+  };
   // El mapa: anillos que giran alrededor del centro, uno por tipo de relación, con las cuentas como satélites.
   // Solo usa transformaciones CSS (las mueve la GPU). Es decorativo: las mismas cuentas están en las listas.
   const calm = () => window.matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -964,7 +968,9 @@ button{cursor:pointer}
 .num{font-variant-numeric:tabular-nums}
 .top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--p1);border-bottom:1px solid var(--line);min-height:56px}
 .brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;font-weight:700;font-size:15px;letter-spacing:-.01em}
-.logo{width:30px;height:30px;border-radius:9px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center}
+.logo{width:32px;height:32px;border-radius:10px;background:#2a2459;display:grid;place-items:center}
+.mark{width:26px;height:26px;display:block;flex:none}
+.mark .ring{fill:none;stroke:#8d84d6;stroke-width:1.5}.mark .sunny{fill:#c6f35e}.mark .coral{fill:#ff7a6b}.mark .blue{fill:#8fa8ff}
 .me{display:flex;gap:8px;align-items:baseline;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .me b{color:var(--tx);font-weight:600}
 .grow{flex:1;min-width:0}
@@ -1071,10 +1077,8 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
 .toast button{margin-left:auto;background:none;border:0;padding:2px;color:var(--mut);display:grid}
 .toast.ok{border-color:color-mix(in srgb,var(--ok) 50%,transparent)}.toast.warn{border-color:rgba(240,181,74,.65)}.toast.err{border-color:color-mix(in srgb,var(--bad) 70%,transparent);color:var(--bad-tx)}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
-.pill{position:fixed;right:16px;bottom:84px;z-index:2147483000;height:42px;padding:0 14px;border-radius:99px;border:0;background:var(--acc);color:var(--acc-ink);font-weight:700;display:inline-flex;gap:8px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.pill{position:fixed;right:16px;bottom:84px;z-index:2147483000;height:42px;padding:0 16px 0 10px;border-radius:99px;border:1px solid #4a4388;background:#221e48;color:#f4f2ff;font-weight:700;display:inline-flex;gap:8px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .ic .fill{fill:currentColor;stroke:none}
-.logo .ic{width:21px;height:21px;stroke-width:1.7}
-.pill .ic{width:19px;height:19px;stroke-width:1.8}
 .credit{margin-top:26px;font-size:12px;color:var(--mut)}
 .credit b{color:var(--tx)}
 .abc{display:flex;gap:3px;overflow-x:auto;padding:7px 16px;border-bottom:1px solid var(--line);scrollbar-width:thin}
@@ -1129,7 +1133,6 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
 .omc .ringc b{font-size:7.6cqw}
 .omc .ringc span{font-size:max(10px,2.3cqw);max-width:19cqw}
 .sun{width:20cqw;height:20cqw;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center}
-.sun .ic{width:62%;height:62%;stroke-width:1.5}
 .avs{display:flex;flex:none}
 .avs .av{width:34px;height:34px;border:2px solid var(--p1);margin-left:-10px}
 .avs .av:first-child{margin-left:0}
@@ -1351,7 +1354,7 @@ kbd{font:600 12px/1 system-ui,sans-serif;padding:6px 9px;border-radius:7px;backg
     return out;
   }
   function homeView() {
-    const map = orbitMap(h('span', { class: 'sun' }, logo()), [{ k: 'mutual', r: 19, s: 4.4, d: 60, n: 7 }, { k: 'fans', r: 30, s: 3.6, d: 95, n: 9, off: 14 }, { k: 'non', r: 42, s: 4, d: 140, n: 11, off: 31 }], { live: true });
+    const map = orbitMap(h('span', { class: 'sun' }), [{ k: 'mutual', r: 19, s: 4.4, d: 60, n: 7 }, { k: 'fans', r: 30, s: 3.6, d: 95, n: 9, off: 14 }, { k: 'non', r: 42, s: 4, d: 140, n: 11, off: 31 }], { live: true });
     for (const [k, slots] of [['mutual', [0, 1, 3, 4, 6]], ['fans', [0, 2, 3, 6, 8]], ['non', [0, 1, 4, 5, 8]]]) slots.forEach((i, n) => map.put(k, i, {}, { delay: n * 70 }));
     return h('main', { class: 'home sky' }, h('div', { class: 'hero' },
       h('div', { class: 'heroL' },

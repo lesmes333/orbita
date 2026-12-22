@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Órbita">
-  <rect width="64" height="64" rx="18" fill="#c6f35e"/>
-  <g transform="translate(8 8) scale(2)" fill="none" stroke="#131a02" stroke-width="1.7" stroke-linecap="round">
-    <ellipse cx="12" cy="12" rx="10" ry="4.3" transform="rotate(-28 12 12)"/>
-    <circle cx="12" cy="12" r="3.1" fill="#131a02" stroke="none"/>
-    <circle cx="20.8" cy="7.3" r="1.7" fill="#131a02" stroke="none"/>
-  </g>
+  <rect width="64" height="64" rx="18" fill="#2a2459"/>
+  <circle cx="32" cy="32" r="19" fill="none" stroke="#8d84d6" stroke-width="3.2"/>
+  <circle cx="32" cy="32" r="9.500" fill="#c6f35e"/>
+  <circle cx="45.500" cy="18.500" r="6" fill="#ff7a6b"/>
+  <circle cx="15.600" cy="41.700" r="4.700" fill="#8fa8ff"/>
 </svg>
