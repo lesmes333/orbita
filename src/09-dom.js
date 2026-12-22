@@ -23,9 +23,8 @@
   };
   const svgEl = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
   const icon = name => { const s = svgEl('svg', { viewBox: '0 0 24 24', class: 'ic', 'aria-hidden': 'true' }); s.append(svgEl('path', { d: ICONS[name] })); return s; };
-  // Marca: la Ó de Órbita. La letra es el planeta y la tilde, su satélite. El nombre se escribe con ella delante.
-  const mark = () => { const s = svgEl('svg', { viewBox: '0 0 24 24', class: 'mark', 'aria-hidden': 'true' }); s.append(svgEl('circle', { cx: 11, cy: 14.6, r: 7, class: 'mo' }), svgEl('path', { d: 'M12.6 2.6L17 .2', class: 'ma' })); return s; };
-  const wordmark = () => h('span', { class: 'wm', 'aria-hidden': 'true' }, mark(), h('span', null, APP.slice(1)));
+  // Logo: un planeta, su órbita y un satélite.
+  const logo = () => { const s = svgEl('svg', { viewBox: '0 0 24 24', class: 'ic', 'aria-hidden': 'true' }); s.append(svgEl('ellipse', { cx: 12, cy: 12, rx: 10, ry: 4.3, transform: 'rotate(-28 12 12)' }), svgEl('circle', { cx: 12, cy: 12, r: 3.1, class: 'fill' }), svgEl('circle', { cx: 20.8, cy: 7.3, r: 1.7, class: 'fill' })); return s; };
   // El mapa: anillos que giran alrededor del centro, uno por tipo de relación, con las cuentas como satélites.
   // Solo usa transformaciones CSS (las mueve la GPU). Es decorativo: las mismas cuentas están en las listas.
   const calm = () => window.matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -34,7 +33,7 @@
     const el = h('div', { class: 'om' + (o.live ? ' live' : '') });
     for (const r of rings) {
       const box = h('div', { class: 'omr', 'aria-hidden': 'true', style: { '--r': r.r, '--s': r.s, '--d': r.d + 's', '--rel': `var(--c-${r.k})` } }, h('i', { class: 'omt' }));
-      rs[r.k] = { ...r, box, sats: [], next: 0 }; el.prepend(box); // el anillo mayor queda debajo
+      rs[r.k] = { ...r, box, sats: [], next: 0 }; el.append(box);
     }
     el.append(h('div', { class: 'omc' }, center));
     el.put = (k, slot, u, extra = {}) => {

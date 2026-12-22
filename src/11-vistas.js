@@ -27,7 +27,7 @@
     const results = S.view === 'results' && !S.job;
     let timer;
     return h('header', { class: 'top' },
-      h('button', { class: 'brand', onclick: goHome, title: `${APP} · ${t('home')}`, 'aria-label': `${APP} · ${t('home')}` }, wordmark()),
+      h('button', { class: 'brand', onclick: goHome, title: `${APP} · ${t('home')}`, 'aria-label': `${APP} · ${t('home')}` }, h('i', { class: 'logo' }, logo()), h('span', null, APP)),
       DEMO && h('span', { class: 'chip acc' }, t('demo')),
       h('div', { class: 'me grow' }, me && S.me.username && h('b', null, '@' + S.me.username), me && S.me.followers != null && (R.meNum = h('span', { class: 'num' }, meText()))),
       results && h('div', { class: 'searchbox' }, icon('search'), R.search = h('input', { type: 'search', placeholder: t('search'), value: S.search, 'aria-label': t('search'), oninput: e => { clearTimeout(timer); const v = e.target.value; timer = setTimeout(() => { S.search = v; if (S.tab === 'sum') { S.tab = 'non'; renderSide(); } renderList(); renderToolbar(); renderAction(); }, 110); } })),
@@ -44,15 +44,14 @@
     return out;
   }
   function homeView() {
-    const map = orbitMap(h('span', { class: 'sun' }), [{ k: 'mutual', r: 20, s: 6, d: 46, n: 7 }, { k: 'fans', r: 32, s: 5, d: 74, n: 9, off: 14 }, { k: 'non', r: 45, s: 7, d: 110, n: 11, off: 31 }], { live: true });
-    const big = svgEl('svg', { viewBox: '0 0 100 100', class: 'big', 'aria-hidden': 'true' }); big.append(svgEl('circle', { cx: 50, cy: 50, r: 45.5, class: 'bo' }), svgEl('path', { d: 'M72 .5L81 -5.3', class: 'ba' })); // el sistema entero es la Ó de la marca
+    const map = orbitMap(h('span', { class: 'sun' }, logo()), [{ k: 'mutual', r: 19, s: 4.4, d: 60, n: 7 }, { k: 'fans', r: 30, s: 3.6, d: 95, n: 9, off: 14 }, { k: 'non', r: 42, s: 4, d: 140, n: 11, off: 31 }], { live: true });
     for (const [k, slots] of [['mutual', [0, 1, 3, 4, 6]], ['fans', [0, 2, 3, 6, 8]], ['non', [0, 1, 4, 5, 8]]]) slots.forEach((i, n) => map.put(k, i, {}, { delay: n * 70 }));
-    return h('main', { class: 'home' }, h('div', { class: 'hero' },
+    return h('main', { class: 'home sky' }, h('div', { class: 'hero' },
       h('div', { class: 'heroL' },
         h('h1', null, t('title')), h('p', null, t('desc')),
         h('div', { class: 'cta' }, S.part && btn('pri lg', t('partGo', S.part.pct), () => runScan({ resume: true }), 'play'), btn((S.part ? '' : 'pri ') + 'lg', t('scan'), runScan, 'search'), S.cached && btn('lg', t('loadLast', fmtDate(S.cached.at)), loadCached)),
-        S.part && h('p', { class: 'hint' }, t('partT')), pendingBanners(), h('div', { class: 'legend' }, [['mutual', 'tMutual'], ['fans', 'tFans'], ['non', 'tNon']].map(([k, l]) => h('span', null, h('i', { class: 'dot', style: { '--rel': `var(--c-${k})` } }), t(l))))),
-      h('div', { class: 'heroR' }, h('div', { class: 'poster' }, big, map)),
+        S.part && h('p', { class: 'hint' }, t('partT')), pendingBanners()),
+      h('div', { class: 'heroR' }, map, h('div', { class: 'legend' }, [['mutual', 'tMutual'], ['fans', 'tFans'], ['non', 'tNon']].map(([k, l]) => h('span', null, h('i', { style: { background: `var(--c-${k})` } }), t(l))))),
       h('ol', { class: 'steps' }, [1, 2, 3].map(i => h('li', null, h('i', { class: 'num' }, String(i)), h('div', null, h('b', null, t('s' + i)), h('span', null, t('s' + i + 'd')))))),
       credit()));
   }
@@ -61,7 +60,7 @@
     const stat = (label, key, k) => h('div', { class: 'stat', style: { '--rel': `var(--c-${k})` } }, h('span', null, h('i', { class: 'dot' }), label), R[key] = h('b', { class: 'num' }, '0'));
     const center = ring('ring', R.big = h('b', { class: 'num', role: 'progressbar', 'aria-label': t('scanning'), 'aria-valuemin': '0', 'aria-valuemax': '100' }, '0%'));
     R.scanMap = orbitMap(center, [{ k: 'mutual', r: 21, s: 7, d: 70, n: 10 }, { k: 'fans', r: 32, s: 6.6, d: 110, n: 15, off: 9 }, { k: 'non', r: 43.5, s: 7, d: 160, n: 19, off: 4 }], { live: true });
-    return h('main', { class: 'scanv' }, R.scanMap, h('div', { class: 'scani' },
+    return h('main', { class: 'scanv sky' }, R.scanMap, h('div', { class: 'scani' },
       R.sub = h('h2', { role: 'status' }, t('phF')),
       R.eta = h('p', { class: 'num' }, t('etaCalc')),
       h('div', { class: 'stats' }, stat(t('loadedF'), 'sF', 'fans'), stat(t('loadedG'), 'sG', 'mutual'), stat(t('foundNon'), 'sN', 'non')),

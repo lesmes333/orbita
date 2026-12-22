@@ -1,12 +1,9 @@
   /* ───────────── montaje ───────────── */
-  // Tipografía de los títulos: Unbounded (The Unbounded Project Authors, licencia SIL OFL 1.1), recortada a los caracteres que se usan.
-  // Va dentro del script y se carga desde memoria: no se pide nada a ningún servidor.
-  try { const face = new FontFace('Orbita Display', Uint8Array.from(atob('{{unbounded.woff2}}'), c => c.charCodeAt(0)), { weight: '700' }); document.fonts.add(face); face.load().catch(() => {}); } catch { /* se usa la del sistema */ }
   const host = h('div', { id: 'orbita-host' });
   const shadow = host.attachShadow({ mode: 'open' });
   try { const sheet = new CSSStyleSheet(); sheet.replaceSync(CSS); shadow.adoptedStyleSheets = [sheet]; } catch { shadow.append(h('style', null, CSS)); }
   const app = h('div', { class: 'app', hidden: true, tabIndex: -1 }), layer = h('div'), toasts = h('div', { class: 'toasts' });
-  const pill = h('button', { class: 'pill', hidden: true, 'aria-label': APP, onclick: () => show() }, wordmark());
+  const pill = h('button', { class: 'pill', hidden: true, onclick: () => show() }, logo(), APP);
   const root = h('div', { class: 'root' }, app, layer, toasts, pill);
   shadow.append(root);
   let R = {}, V = [], shown = 0, lastId = null, io = null, prevOverflow = '', visible = false;

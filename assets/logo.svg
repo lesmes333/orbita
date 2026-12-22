@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Órbita"><rect width="64" height="64" rx="18" fill="#1c23ab"/><circle cx="30" cy="38" r="13.5" fill="none" stroke="#ffd23f" stroke-width="9"/><path d="M34 13.500L43 8.500" stroke="#ff6b4a" stroke-width="7.500" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Órbita">
+  <rect width="64" height="64" rx="18" fill="#c6f35e"/>
+  <g transform="translate(8 8) scale(2)" fill="none" stroke="#131a02" stroke-width="1.7" stroke-linecap="round">
+    <ellipse cx="12" cy="12" rx="10" ry="4.3" transform="rotate(-28 12 12)"/>
+    <circle cx="12" cy="12" r="3.1" fill="#131a02" stroke="none"/>
+    <circle cx="20.8" cy="7.3" r="1.7" fill="#131a02" stroke="none"/>
+  </g>
+</svg>

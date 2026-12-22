@@ -77,7 +77,3 @@ npm test
 ```
 
 Las pruebas recorren la aplicación en un navegador, con la demo y con un Instagram simulado. Nunca tocan el real.
-
-## Tipografía
-
-Los títulos usan [Unbounded](https://github.com/googlefonts/unbounded), con licencia SIL Open Font License 1.1 (`src/unbounded-OFL.txt`). Va recortada dentro del script para no pedir nada a otros servidores.

@@ -2,7 +2,7 @@
   setWhitelist(readWhite(), false);
   document.body.append(host); renderAll(); show();
   window.__ORBITA__ = { version: VERSION, show, hide }; // sin exponer el estado: solo mostrar y ocultar
-  console.log(`%c ${APP} %c v${VERSION} · created by ${AUTHOR} `, 'background:#ffd23f;color:#12155c;font-weight:700;border-radius:4px 0 0 4px;padding:2px 0', 'background:#1c23ab;color:#fff;border-radius:0 4px 4px 0;padding:2px 0');
+  console.log(`%c ${APP} %c v${VERSION} · created by ${AUTHOR} `, 'background:#c6f35e;color:#131a02;font-weight:700;border-radius:4px 0 0 4px;padding:2px 0', 'background:#181536;color:#f4f2ff;border-radius:0 4px 4px 0;padding:2px 0');
   (async () => {
     const uid = api.uid(), epoch = S.historyEpoch;
     if (!uid) return;
