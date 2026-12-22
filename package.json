@@ -1,6 +1,6 @@
 {
   "name": "orbita",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "private": true,
   "description": "Descubre quién no te sigue en Instagram y quién te ha dejado de seguir.",
   "scripts": {

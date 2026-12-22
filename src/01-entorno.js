@@ -3,7 +3,7 @@
    Sin dependencias, sin peticiones a terceros. Todo se guarda en este navegador. */
 (() => {
   'use strict';
-  const VERSION = '4.0.0', APP = 'Órbita', AUTHOR = 'Luisber';
+  const VERSION = '4.1.0', APP = 'Órbita', AUTHOR = 'Luisber';
   const prior = window.__ORBITA__ || window.__IU2__; // __IU2__: versiones anteriores (Instagram Unfollowers)
   if (prior) {
     if (prior.version !== VERSION) alert(APP + ': hay otra versión cargada en esta pestaña. Recarga la página y vuelve a pegar el script.');

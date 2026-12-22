@@ -53,7 +53,9 @@ Si escaneas de vez en cuando, verás también cómo cambian tus seguidores:
 
 ![Evolución de seguidores y quién ha llegado o se ha ido](assets/orbita-evolucion.jpg)
 
-Puedes buscar, ordenar, filtrar, saltar por inicial y descargar cada lista en CSV o JSON.
+Puedes buscar, ordenar, filtrar y descargar cada lista en CSV o JSON.
+
+**Para ir rápido, marca letras enteras.** Cada letra, los números y los símbolos tienen su casilla: púlsala para marcar todo el grupo y luego desmarca a quien quieras conservar.
 
 ![Lista de cuentas que no te siguen](assets/orbita-listas.jpg)
 

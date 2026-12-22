@@ -204,7 +204,7 @@
   function renderAbc() {
     if (!R.abc) return;
     const left = R.abc.scrollLeft; R.abc.hidden = INI.length < 2; if (R.abc.hidden) return;
-    const chip = (g, label, n) => h('button', { type: 'button', class: S.initial === g ? 'on' : '', 'aria-pressed': String(S.initial === g), title: `${g ? groupLabel(g) : label} · ${t('nAccounts', nf(n))}`, onclick: () => { S.initial = g; lastId = null; renderList(); updateSel(); } }, label);
+    const chip = (g, label, n) => h('button', { type: 'button', class: S.initial === g ? 'on' : '', 'data-g': g, 'aria-pressed': String(S.initial === g), title: `${g ? groupLabel(g) : label} · ${t('nAccounts', nf(n))}`, onclick: () => { S.initial = g; lastId = null; renderList(); updateSel(); } }, label);
     R.abc.replaceChildren(chip(null, t('allIni'), TOTAL), ...INI.map(([g, n]) => chip(g, g, n)));
     R.abc.scrollLeft = left;
   }
@@ -253,7 +253,17 @@
       }, 'star', { disabled: !sel.length }),
       !inWhite && btn('bad', `${t('unfollowN', nf(un.length))}${un.length ? ' · ~' + fmtDur(estUnfollow(Math.min(un.length, Math.max(0, S.cfg.maxPerDay - dailyCount())))) : ''}`, startUnfollow, 'userx', { disabled: !un.length || partial, title: partial ? t('wPartial') : '' })].filter(Boolean));
   }
-  const updateSel = () => { renderToolbar(); renderAction(); };
+  const updateSel = () => { renderToolbar(); renderAction(); syncGroups(); };
+  // Casilla de cada inicial: marca o desmarca todo su grupo, también las cuentas que aún no se han dibujado.
+  const toggleGroup = (g, on) => { for (const u of V) if (GRP.get(u.id) === g) on ? S.selected.add(u.id) : S.selected.delete(u.id); syncChecks(); updateSel(); };
+  function syncGroups() {
+    const total = new Map(INI), sel = new Map(); for (const id of S.selected) { const g = GRP.get(id); if (g) sel.set(g, (sel.get(g) || 0) + 1); }
+    for (const el of R.list?.querySelectorAll('.ghd') || []) {
+      const g = el.dataset.g, n = sel.get(g) || 0, all = total.get(g), cb = el.querySelector('input');
+      cb.checked = n === all; cb.indeterminate = n > 0 && n < all; el.querySelector('small').textContent = n && n < all ? t('grpPart', nf(n), nf(all)) : nf(all);
+    }
+    for (const el of R.abc?.querySelectorAll('[data-g]') || []) el.classList.toggle('some', sel.has(el.dataset.g));
+  }
   const syncChecks = () => { for (const cb of R.list?.querySelectorAll('input.cb') || []) cb.checked = S.selected.has(cb.dataset.id); };
 
   function avatar(u) {
@@ -306,10 +316,10 @@
       const end = Math.min(V.length, shown + CHUNK), frag = document.createDocumentFragment();
       for (; shown < end; shown++) {
         const u = V[shown], g = GRP.get(u.id);
-        if (grouped && g !== lastG) { lastG = g; frag.append(h('div', { class: 'ghd', role: 'heading', 'aria-level': '3' }, groupLabel(g), h('small', { class: 'num' }, nf(gCount.get(g))))); }
+        if (grouped && g !== lastG) { lastG = g; frag.append(h('div', { class: 'ghd', role: 'heading', 'aria-level': '3', 'data-g': g }, h('label', { title: t('grpAll', groupLabel(g)) }, h('input', { type: 'checkbox', 'aria-label': t('grpAll', groupLabel(g)), onchange: e => toggleGroup(g, e.target.checked) }), groupLabel(g), h('small', { class: 'num' }, nf(gCount.get(g)))))); }
         frag.append(row(u));
       }
-      grid.append(frag);
+      grid.append(frag); syncGroups();
     };
     box.replaceChildren(...notes, grid, sentinel);
     do more(); while (shown < Math.min(target, V.length));

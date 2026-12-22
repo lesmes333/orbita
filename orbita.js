@@ -3,7 +3,7 @@
    Sin dependencias, sin peticiones a terceros. Todo se guarda en este navegador. */
 (() => {
   'use strict';
-  const VERSION = '4.0.0', APP = 'Órbita', AUTHOR = 'Luisber';
+  const VERSION = '4.1.0', APP = 'Órbita', AUTHOR = 'Luisber';
   const prior = window.__ORBITA__ || window.__IU2__; // __IU2__: versiones anteriores (Instagram Unfollowers)
   if (prior) {
     if (prior.version !== VERSION) alert(APP + ': hay otra versión cargada en esta pestaña. Recarga la página y vuelve a pegar el script.');
@@ -161,7 +161,7 @@
       followers: 'seguidores', following: 'seguidos',
       show: 'Mostrar', fVerified: 'Verificadas', fPrivate: 'Privadas', fNoPic: 'Sin foto',
       quick: 'Selección rápida', lists: 'Listas', lastScan: 'Escaneo', prevScan: 'Comparado con', firstScan: 'primer escaneo',
-      sortAz: 'Usuario A → Z', sortZa: 'Usuario Z → A', sortNaz: 'Nombre A → Z', sortNza: 'Nombre Z → A', sortDef: 'Orden de Instagram', grpSym: 'Símbolos', grpNum: 'Números', allIni: 'Todo', initials: 'Filtrar por inicial', invert: 'Invertir', nAccounts: '%s cuentas', clearFilters: 'Quitar búsqueda y filtros',
+      sortAz: 'Usuario A → Z', sortZa: 'Usuario Z → A', sortNaz: 'Nombre A → Z', sortNza: 'Nombre Z → A', sortDef: 'Orden de Instagram', grpAll: 'Seleccionar todas las de %s', grpPart: '%s de %s', grpSym: 'Símbolos', grpNum: 'Números', allIni: 'Todo', initials: 'Filtrar por inicial', invert: 'Invertir', nAccounts: '%s cuentas', clearFilters: 'Quitar búsqueda y filtros',
       selAllN: 'Seleccionar las %s', selN: '%s seleccionadas', hiddenSel: '%s más ocultas por la búsqueda o los filtros (no se incluyen)', selUser: 'Seleccionar @%s',
       copy: 'Copiar', copied: 'Lista copiada (%s usuarios)', clear: 'Limpiar',
       addWhite: 'Proteger', rmWhite: 'Quitar de lista blanca', whiteAdd1: 'Añadir a lista blanca', whiteRm1: 'Quitar de lista blanca',
@@ -235,7 +235,7 @@
       followers: 'followers', following: 'following',
       show: 'Show', fVerified: 'Verified', fPrivate: 'Private', fNoPic: 'No picture',
       quick: 'Quick select', lists: 'Lists', lastScan: 'Scan', prevScan: 'Compared with', firstScan: 'first scan',
-      sortAz: 'Username A → Z', sortZa: 'Username Z → A', sortNaz: 'Name A → Z', sortNza: 'Name Z → A', sortDef: 'Instagram order', grpSym: 'Symbols', grpNum: 'Numbers', allIni: 'All', initials: 'Filter by initial', invert: 'Invert', nAccounts: '%s accounts', clearFilters: 'Clear search and filters',
+      sortAz: 'Username A → Z', sortZa: 'Username Z → A', sortNaz: 'Name A → Z', sortNza: 'Name Z → A', sortDef: 'Instagram order', grpAll: 'Select all under %s', grpPart: '%s of %s', grpSym: 'Symbols', grpNum: 'Numbers', allIni: 'All', initials: 'Filter by initial', invert: 'Invert', nAccounts: '%s accounts', clearFilters: 'Clear search and filters',
       selAllN: 'Select all %s', selN: '%s selected', hiddenSel: '%s more hidden by the search or filters (not included)', selUser: 'Select @%s',
       copy: 'Copy', copied: 'List copied (%s users)', clear: 'Clear',
       addWhite: 'Protect', rmWhite: 'Remove from whitelist', whiteAdd1: 'Add to whitelist', whiteRm1: 'Remove from whitelist',
@@ -1086,7 +1086,9 @@ textarea{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--lin
 .abc button{min-width:28px;height:26px;padding:0 7px;border-radius:7px;border:0;background:none;color:var(--mut);font-weight:650;font-size:12px;flex:none}
 .abc button:hover{background:var(--p2);color:var(--tx)}
 .abc button.on{background:var(--acc);color:var(--acc-ink)}
-.ghd{grid-column:1/-1;position:sticky;top:-14px;z-index:1;display:flex;align-items:baseline;gap:8px;padding:12px 2px 5px;background:var(--bg);font-weight:750;font-size:13px;color:var(--acc-tx)}
+.ghd{grid-column:1/-1;position:sticky;top:-14px;z-index:2;padding:10px 0 4px;background:var(--bg);font-weight:750;font-size:13px;color:var(--acc-tx)}
+.ghd label{display:inline-flex;align-items:center;gap:10px;padding:4px 12px 4px 13px;border-radius:8px;cursor:pointer}.ghd label:hover{background:var(--p2)}
+.abc button.some:not(.on){color:var(--rel);box-shadow:inset 0 -2px var(--rel)}
 .ghd small{color:var(--mut);font-weight:600;font-size:12px}
 .empty .btn{margin-top:14px}
 .ring{position:relative;width:176px;height:176px;flex:none}
@@ -1514,7 +1516,7 @@ kbd{font:600 12px/1 system-ui,sans-serif;padding:6px 9px;border-radius:7px;backg
   function renderAbc() {
     if (!R.abc) return;
     const left = R.abc.scrollLeft; R.abc.hidden = INI.length < 2; if (R.abc.hidden) return;
-    const chip = (g, label, n) => h('button', { type: 'button', class: S.initial === g ? 'on' : '', 'aria-pressed': String(S.initial === g), title: `${g ? groupLabel(g) : label} · ${t('nAccounts', nf(n))}`, onclick: () => { S.initial = g; lastId = null; renderList(); updateSel(); } }, label);
+    const chip = (g, label, n) => h('button', { type: 'button', class: S.initial === g ? 'on' : '', 'data-g': g, 'aria-pressed': String(S.initial === g), title: `${g ? groupLabel(g) : label} · ${t('nAccounts', nf(n))}`, onclick: () => { S.initial = g; lastId = null; renderList(); updateSel(); } }, label);
     R.abc.replaceChildren(chip(null, t('allIni'), TOTAL), ...INI.map(([g, n]) => chip(g, g, n)));
     R.abc.scrollLeft = left;
   }
@@ -1563,7 +1565,17 @@ kbd{font:600 12px/1 system-ui,sans-serif;padding:6px 9px;border-radius:7px;backg
       }, 'star', { disabled: !sel.length }),
       !inWhite && btn('bad', `${t('unfollowN', nf(un.length))}${un.length ? ' · ~' + fmtDur(estUnfollow(Math.min(un.length, Math.max(0, S.cfg.maxPerDay - dailyCount())))) : ''}`, startUnfollow, 'userx', { disabled: !un.length || partial, title: partial ? t('wPartial') : '' })].filter(Boolean));
   }
-  const updateSel = () => { renderToolbar(); renderAction(); };
+  const updateSel = () => { renderToolbar(); renderAction(); syncGroups(); };
+  // Casilla de cada inicial: marca o desmarca todo su grupo, también las cuentas que aún no se han dibujado.
+  const toggleGroup = (g, on) => { for (const u of V) if (GRP.get(u.id) === g) on ? S.selected.add(u.id) : S.selected.delete(u.id); syncChecks(); updateSel(); };
+  function syncGroups() {
+    const total = new Map(INI), sel = new Map(); for (const id of S.selected) { const g = GRP.get(id); if (g) sel.set(g, (sel.get(g) || 0) + 1); }
+    for (const el of R.list?.querySelectorAll('.ghd') || []) {
+      const g = el.dataset.g, n = sel.get(g) || 0, all = total.get(g), cb = el.querySelector('input');
+      cb.checked = n === all; cb.indeterminate = n > 0 && n < all; el.querySelector('small').textContent = n && n < all ? t('grpPart', nf(n), nf(all)) : nf(all);
+    }
+    for (const el of R.abc?.querySelectorAll('[data-g]') || []) el.classList.toggle('some', sel.has(el.dataset.g));
+  }
   const syncChecks = () => { for (const cb of R.list?.querySelectorAll('input.cb') || []) cb.checked = S.selected.has(cb.dataset.id); };
 
   function avatar(u) {
@@ -1616,10 +1628,10 @@ kbd{font:600 12px/1 system-ui,sans-serif;padding:6px 9px;border-radius:7px;backg
       const end = Math.min(V.length, shown + CHUNK), frag = document.createDocumentFragment();
       for (; shown < end; shown++) {
         const u = V[shown], g = GRP.get(u.id);
-        if (grouped && g !== lastG) { lastG = g; frag.append(h('div', { class: 'ghd', role: 'heading', 'aria-level': '3' }, groupLabel(g), h('small', { class: 'num' }, nf(gCount.get(g))))); }
+        if (grouped && g !== lastG) { lastG = g; frag.append(h('div', { class: 'ghd', role: 'heading', 'aria-level': '3', 'data-g': g }, h('label', { title: t('grpAll', groupLabel(g)) }, h('input', { type: 'checkbox', 'aria-label': t('grpAll', groupLabel(g)), onchange: e => toggleGroup(g, e.target.checked) }), groupLabel(g), h('small', { class: 'num' }, nf(gCount.get(g)))))); }
         frag.append(row(u));
       }
-      grid.append(frag);
+      grid.append(frag); syncGroups();
     };
     box.replaceChildren(...notes, grid, sentinel);
     do more(); while (shown < Math.min(target, V.length));

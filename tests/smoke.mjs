@@ -91,6 +91,22 @@ test('atajos, selección, búsqueda y lista blanca', async page => {
   assert.equal(await page.locator('.modal').count(), 0);
 });
 
+test('marcar una letra entera y quitar cuentas sueltas', async page => {
+  await scan(page); await page.keyboard.press('2'); await page.locator('.row').first().waitFor();
+  const groups = page.locator('.ghd'), text = () => page.locator('.action').innerText(), size = async i => parseInt((await groups.nth(i).locator('small').innerText()).split(' ').at(-1), 10);
+  const a = await size(0), b = await size(2); assert.ok(a > 1 && b > 1);
+  await groups.nth(0).locator('input').check(); assert.match(await text(), new RegExp('^' + a + ' seleccionadas'));
+  await groups.nth(2).locator('input').check(); assert.match(await text(), new RegExp('^' + (a + b) + ' seleccionadas'));
+  assert.equal(await page.locator('.abc .some').count(), 2);
+  await page.locator('.row .cb').first().uncheck(); assert.match(await text(), new RegExp('^' + (a + b - 1) + ' seleccionadas'));
+  assert.ok(await groups.nth(0).locator('input').evaluate(e => e.indeterminate)); assert.equal(await groups.nth(0).locator('small').innerText(), (a - 1) + ' de ' + a);
+  await shot(page, '16-letras');
+  await groups.nth(0).locator('input').check(); assert.match(await text(), new RegExp('^' + (a + b) + ' seleccionadas'));
+  await groups.nth(0).locator('input').uncheck(); await groups.nth(2).locator('input').uncheck(); assert.ok(await page.locator('.action').isHidden());
+  // un grupo que todavía no se ha dibujado también se cuenta entero
+  await page.keyboard.press('Control+a'); assert.ok(await groups.last().locator('input').isChecked());
+});
+
 test('cola: recarga a medias, continuar y registro', async page => {
   await scan(page); await page.keyboard.press('2'); await btn(page, /^25$/).click();
   await btn(page, /Dejar de seguir \(25\)/).click(); await page.locator('.modal').waitFor(); await shot(page, '7-confirmar');
